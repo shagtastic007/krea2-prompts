@@ -9,6 +9,7 @@ Pick a style, say what the picture shows, and copy the finished prompt into Krea
 - **Browse and search** styles by name, artist or technique.
 - **Subject bar**: type what the image shows once and it is added to every style you copy.
 - **Shortcuts**: reusable bits of text (a character sheet layout is included) that you switch on to add to the end of every prompt.
+- **Compare**: pick two to four styles and see them side by side with their pictures, using one subject for all of them.
 - **Your own styles**: add, edit and delete styles and categories.
 - **Pictures**: attach images you made with a style, choose one as the style's thumbnail, and browse them all in the Gallery.
 - **Saved prompts**: keep full prompts that worked, tag them, and find them later by tag, star or search.

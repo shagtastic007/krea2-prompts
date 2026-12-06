@@ -23,18 +23,22 @@
   --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif;
   --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --shadow:0 1px 2px rgba(22,26,30,.06),0 8px 24px rgba(22,26,30,.08);
+  --rest:0 1px 2px rgba(22,26,30,.07),0 3px 8px rgba(22,26,30,.06);
+  --lift:0 3px 6px rgba(22,26,30,.08),0 16px 32px rgba(22,26,30,.16);
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --paper:#111315; --panel:#1a1d20; --sunk:#0c0e0f; --ink:#eceee9; --muted:#9aa3aa; --line:#2c3136; --danger:#ff8377;
     --c-drawing:#a3a8af; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.45);
+    --rest:0 1px 2px rgba(0,0,0,.45),0 3px 8px rgba(0,0,0,.3); --lift:0 3px 6px rgba(0,0,0,.5),0 16px 32px rgba(0,0,0,.6);
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --paper:#111315; --panel:#1a1d20; --sunk:#0c0e0f; --ink:#eceee9; --muted:#9aa3aa; --line:#2c3136; --danger:#ff8377;
   --c-drawing:#a3a8af; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.45);
+    --rest:0 1px 2px rgba(0,0,0,.45),0 3px 8px rgba(0,0,0,.3); --lift:0 3px 6px rgba(0,0,0,.5),0 16px 32px rgba(0,0,0,.6);
   color-scheme:dark;
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -127,8 +131,9 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
 .group h2 i{width:14px;height:14px;border-radius:3px;background:var(--c)}
 .group h2 span{font:400 13px var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
-.card{display:flex;flex-direction:column;gap:8px;padding:14px 14px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:border-color .12s,box-shadow .12s;min-width:0}
-.card:hover{border-color:var(--c);box-shadow:var(--shadow)}
+.card{display:flex;flex-direction:column;gap:8px;padding:14px 14px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer;box-shadow:var(--rest);transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease;min-width:0}
+.card:hover,.card:focus-within{border-color:var(--c);box-shadow:var(--lift);transform:translateY(-3px)}
+.card:active{box-shadow:var(--shadow);transform:translateY(-1px)}
 .card-top{display:flex;align-items:flex-start;gap:9px}
 .card-top>i{flex:none;width:10px;height:10px;border-radius:2px;background:var(--c);margin-top:7px}
 .card h3{flex:1;margin:0;min-width:0;font:600 17px/1.25 var(--display);letter-spacing:-.005em}
@@ -216,7 +221,9 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
 .size input{width:130px;accent-color:var(--ink)}
 .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--tile,170px),100%),1fr));gap:8px}
 .g-tile{position:relative;aspect-ratio:1;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--sunk)}
-.g-tile:hover{border-color:var(--c)}
+.g-tile{box-shadow:var(--rest);transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease}
+.g-tile:hover,.g-tile:focus-visible{border-color:var(--c);box-shadow:var(--lift);transform:translateY(-3px)}
+.g-tile:active{box-shadow:var(--shadow);transform:translateY(-1px)}
 .g-tile img{display:block;width:100%;height:100%;object-fit:cover}
 .g-cap{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:16px 8px 6px;background:linear-gradient(transparent,rgba(8,9,10,.8));color:#fff;font-size:12.5px;font-weight:500;text-align:left}
 .g-cap i{flex:none;width:8px;height:8px;border-radius:2px;background:var(--c)}
@@ -233,6 +240,41 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
 .ptags{display:flex;flex-wrap:wrap;gap:4px;margin:0}
 .ptags .tag{margin:0}
 .tagpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+
+/* ---------- compare ---------- */
+.card-foot .left{display:flex;align-items:center;gap:6px;min-width:0}
+.btn.cmp svg{display:none;flex:none}
+.btn.cmp[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn.cmp[aria-pressed="true"] svg{display:block}
+.tray{position:sticky;bottom:14px;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 32px 14px;padding:10px 14px 10px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--shadow)}
+.tray-label{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.picks{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 200px;min-width:0}
+.pick{display:inline-flex;align-items:center;gap:6px;height:30px;max-width:100%;padding:0 4px 0 10px;border:1px solid var(--line);border-radius:99px;font-size:13.5px}
+.pick i{flex:none;width:8px;height:8px;border-radius:2px;background:var(--c)}
+.pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick button{flex:none;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);font-size:15px;line-height:1}
+.pick button:hover{background:var(--sunk);color:var(--ink)}
+.tray .msg{flex:1 1 100%;font-size:13px;color:var(--muted)}
+.tray .msg:empty{display:none}
+.btn.primary.small{height:38px;padding:0 14px;font-size:14px}
+.btn.primary:disabled{opacity:.45;cursor:default}
+#c-scrim{z-index:24}
+.cmpbox{position:fixed;z-index:25;inset:20px;max-width:1500px;margin:0 auto;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.c-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:12px 22px;border-bottom:1px solid var(--line)}
+.c-tools .field input{background:var(--paper)}
+.c-tools .msg{font-size:13.5px;color:var(--muted)}
+.c-cols{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:14px;padding:18px 22px 22px;overflow:auto;scroll-snap-type:x proximity}
+.c-col{display:grid;gap:12px;align-content:start;min-width:0;padding:14px;border:1px solid var(--line);border-top:5px solid var(--c);border-radius:6px 6px 10px 10px;background:var(--paper);scroll-snap-align:start}
+.c-head{display:flex;align-items:flex-start;gap:8px}
+.c-head h3{flex:1;min-width:0;margin:0;font:700 20px/1.15 var(--display);letter-spacing:-.01em;overflow-wrap:anywhere}
+.c-head small{display:block;margin-top:4px;font:600 11px/1.3 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.c-pic{display:block;width:100%;aspect-ratio:4/3;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--sunk)}
+.c-pic img{display:block;width:100%;height:100%;object-fit:cover}
+.c-pic.none{display:grid;place-items:center;border-style:dashed;font-size:13px;color:var(--muted)}
+.c-acts{display:flex;flex-wrap:wrap;gap:8px}
+.c-col h4{margin:0 0 4px;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.c-col p{margin:0;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.more-grid .h-card:last-child:nth-child(odd){grid-column:1/-1}
 
 /* ---------- editor dialog ---------- */
 #e-scrim{z-index:30}
@@ -270,6 +312,8 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
   .head h1{font-size:34px}
   .tools{position:static;padding:10px 16px 12px}
   .results{padding:16px 16px 40px}
+  .tray{margin:0 16px 12px}
+  .cmpbox{inset:8px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 }
 @media (max-width:560px){.two{grid-template-columns:1fr}}
@@ -365,6 +409,13 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
     </section>
 
     <div class="results" id="results"></div>
+    <div class="tray" id="tray" hidden>
+      <span class="tray-label">Compare</span>
+      <span class="picks" id="picks"></span>
+      <button class="btn primary small" id="cmp-open" type="button">Compare</button>
+      <button class="linkbtn" id="cmp-clear" type="button">Clear</button>
+      <span class="msg" id="tray-msg" role="status"></span>
+    </div>
   </main>
 </div>
 
@@ -403,6 +454,23 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
     <span class="msg" id="d-msg" role="status"></span>
   </div>
 </aside>
+
+<div class="scrim" id="c-scrim" hidden></div>
+<div class="cmpbox" id="compare" role="dialog" aria-modal="true" aria-labelledby="c-title" hidden>
+  <div class="m-head">
+    <h2 id="c-title">Compare styles</h2>
+    <button class="icon" id="c-close" type="button" aria-label="Close">×</button>
+  </div>
+  <div class="c-tools">
+    <div class="field subject">
+      <label for="c-subject">Subject</label>
+      <input id="c-subject" type="text" placeholder="Optional. The same subject goes into every style's prompt" autocomplete="off">
+    </div>
+    <button class="btn big" id="c-copyall" type="button">Copy all prompts</button>
+    <span class="msg" id="c-msg" role="status"></span>
+  </div>
+  <div class="c-cols" id="c-cols"></div>
+</div>
 
 <div class="scrim" id="e-scrim" hidden></div>
 <form class="modal" id="editor" role="dialog" aria-modal="true" aria-labelledby="e-title" novalidate hidden>
@@ -506,6 +574,11 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
           <p>When a prompt works, open the style and choose Save prompt to keep the full text. Give it tags, then find it later under Prompts by tag, star, search or most copied. You can also write a prompt from scratch there.</p>
         </div>
         <div class="h-card">
+          <div class="ill" aria-hidden="true"><span class="btn cmp" aria-pressed="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.2 6.4 2.5 2.5 5.1-5.6"/></svg><span>Compare</span></span><span class="arrow">→</span><span class="mini-tile" style="background:var(--c-anime)"></span><span class="mini-tile" style="background:var(--c-photo)"></span><span class="mini-tile" style="background:var(--c-painting)"></span></div>
+          <h4>Compare styles</h4>
+          <p>Select Compare on two to four styles, then use the bar that appears at the bottom. The styles line up side by side with their pictures, and one subject applies to all of them. Copy all prompts copies the whole set in one go.</p>
+        </div>
+        <div class="h-card">
           <div class="ill" aria-hidden="true"><span class="star" aria-pressed="true" style="margin:0"><svg width="26" height="26" viewBox="0 0 20 20"><path d="m10 2.6 2.3 4.7 5.2.8-3.8 3.6.9 5.2L10 14.4l-4.6 2.5.9-5.2L2.5 8.1l5.2-.8z"/></svg></span></div>
           <h4>Favorites</h4>
           <p>Select the star on any style to keep it under Favorites, at the top of the list on the left.</p>
@@ -594,7 +667,8 @@ var state={
   on:store.get("k2.on",null),
   tile:Math.min(360,Math.max(90,+store.get("k2.tile",170)||170)),
   gsort:store.get("k2.gsort","new"),psort:store.get("k2.psort","new"),
-  ptags:{},pstar:false
+  ptags:{},pstar:false,
+  cmp:(store.get("k2.cmp",[])||[]).filter(function(x){return typeof x==="string";}).slice(0,4)
 };
 function kind(){return state.view==="gallery"?"gallery":state.view==="prompts"?"prompts":"styles";}
 if(!state.on||typeof state.on!=="object") state.on=store.get("k2.sheetOn",false)===true?{sheet:true}:{};
@@ -957,7 +1031,8 @@ function openLb(id,from,list){
 }
 function closeLb(){
   lbId=null;$("lb").hidden=true;$("lb-img").removeAttribute("src");
-  var back=lbFocus&&document.contains(lbFocus)?lbFocus:(lbCtx==="gallery"?document.querySelector(".g-tile"):$("gal-add"));
+  if(cmpOpen) renderCompare();
+  var back=lbFocus&&document.contains(lbFocus)?lbFocus:cmpOpen?$("c-close"):(lbCtx==="gallery"?document.querySelector(".g-tile"):$("gal-add"));
   if(back) back.focus();
   lbFocus=null;
 }
@@ -1033,6 +1108,10 @@ function tags(it){
   return (it.base?'<span class="tag">Base style</span>':'')+(it.variant?'<span class="tag">Version '+it.variant+'</span>':'')
     +(it.custom?'<span class="tag">Custom</span>':'')+(it.edited?'<span class="tag">Edited</span>':'');
 }
+function cmpButton(it){
+  var on=state.cmp.indexOf(it.sid)>=0;
+  return '<button type="button" class="btn cmp" aria-pressed="'+on+'" aria-label="'+(on?"Remove ":"Add ")+esc(it.name)+(on?" from":" to")+' the comparison">'+CHECK+'<span>Compare</span></button>';
+}
 function favLabel(it){var f=isFav(it);return (f?"Remove ":"Add ")+it.name+(f?" from":" to")+" favorites";}
 function cardHTML(it){
   var c=byKey[it.cat];
@@ -1043,7 +1122,7 @@ function cardHTML(it){
     +'<div class="card-top"><i></i><h3><button type="button" class="open">'+esc(it.name)+'</button>'+tags(it)+'</h3>'
     +'<button type="button" class="star" aria-pressed="'+isFav(it)+'" aria-label="'+esc(favLabel(it))+'">'+STAR+'</button></div>'
     +'<p class="desc">'+esc(cap(it.text.slice(0,it.cut)))+'</p>'+refs
-    +'<div class="card-foot"><button type="button" class="btn copy">'+COPY+'<span>Copy prompt</span></button><span class="more">'+(count?count+(count===1?" picture":" pictures"):"Details")+'</span></div>'
+    +'<div class="card-foot"><span class="left"><button type="button" class="btn copy">'+COPY+'<span>Copy prompt</span></button>'+cmpButton(it)+'</span><span class="more">'+(count?count+(count===1?" picture":" pictures"):"Details")+'</span></div>'
     +'</article>';
 }
 
@@ -1163,7 +1242,7 @@ function render(){
   var k=kind();chrome(k);
   if(k!=="styles") shown=[];
   if(k==="gallery") renderGalleryView(); else if(k==="prompts") renderPromptsView(); else renderStyles();
-  renderNav();
+  renderNav();renderTray();
   $("q-clear").hidden=!state.q;
   $("subject-clear").hidden=!state.subject;
 }
@@ -1244,6 +1323,59 @@ function flash(btn,label){
   btn._t=setTimeout(function(){btn.classList.remove("done");span.textContent=btn.dataset.label;},1400);
 }
 var BLOCKED="Copying is blocked here. The prompt is selected: press Ctrl+C or ⌘C.";
+
+/* ---------- compare ---------- */
+var cmpOpen=false,cmpFocus=null;
+function cmpItems(){return state.cmp.map(function(x){return BYSID[x];}).filter(Boolean);}
+function renderTray(){
+  var items=cmpItems();
+  $("tray").hidden=!items.length||kind()!=="styles";
+  $("picks").innerHTML=items.map(function(it){
+    return '<span class="pick" style="--c:'+byKey[it.cat].c+'"><i></i><span>'+esc(it.name)+'</span><button type="button" data-sid="'+esc(it.sid)+'" aria-label="Remove '+esc(it.name)+' from the comparison">×</button></span>';
+  }).join("");
+  var b=$("cmp-open");
+  b.disabled=items.length<2;
+  b.textContent=items.length<2?"Pick one more":"Compare "+items.length+" styles";
+}
+function toggleCmp(sid){
+  var at=state.cmp.indexOf(sid);
+  $("tray-msg").textContent="";
+  if(at>=0) state.cmp.splice(at,1);
+  else{
+    state.cmp=state.cmp.filter(function(x){return BYSID[x];});
+    if(state.cmp.length>=4){$("tray-msg").textContent="You can compare up to 4 styles. Remove one to add another.";return;}
+    state.cmp.push(sid);
+  }
+  store.set("k2.cmp",state.cmp);
+}
+function renderCompare(){
+  var items=cmpItems();
+  if(!items.length){closeCompare();return;}
+  $("c-title").textContent="Compare "+items.length+(items.length===1?" style":" styles");
+  $("c-copyall").hidden=items.length<2;
+  $("c-cols").innerHTML=items.map(function(it){
+    var c=byKey[it.cat],cov=coverOf(it.sid);
+    return '<section class="c-col" data-sid="'+esc(it.sid)+'" style="--c:'+c.c+'">'
+      +'<div class="c-head"><h3>'+esc(it.name)+'<small>'+esc(c.label)+'</small></h3><button type="button" class="icon c-remove" aria-label="Remove '+esc(it.name)+' from the comparison">×</button></div>'
+      +(cov?'<button type="button" class="c-pic" aria-label="Open the pictures for '+esc(it.name)+'"><img src="'+esc(cov.thumb)+'" alt=""></button>':'<div class="c-pic none">No picture yet</div>')
+      +'<div class="c-acts"><button type="button" class="btn copy">'+COPY+'<span>Copy prompt</span></button><button type="button" class="btn c-open">Open style</button></div>'
+      +'<div><h4>Look</h4><p>'+esc(cap(it.text.slice(0,it.cut)))+'</p></div>'
+      +(it.refs.length?'<div><h4>References</h4><ul class="chips">'+it.refs.map(function(r){return "<li>"+esc(r)+"</li>";}).join("")+'</ul></div>':'')
+      +'</section>';
+  }).join("");
+}
+function openCompare(){
+  if(cmpItems().length<2) return;
+  cmpFocus=document.activeElement;cmpOpen=true;
+  $("c-subject").value=state.subject;$("c-msg").textContent="";
+  $("c-scrim").hidden=false;$("compare").hidden=false;
+  renderCompare();$("c-close").focus();
+}
+function closeCompare(){
+  cmpOpen=false;$("c-scrim").hidden=true;$("compare").hidden=true;
+  if(cmpFocus&&document.contains(cmpFocus)) cmpFocus.focus();
+  cmpFocus=null;
+}
 
 /* ---------- drawer ---------- */
 function fillDrawer(){
@@ -1456,6 +1588,15 @@ $("results").addEventListener("click",function(e){
     else{star.setAttribute("aria-pressed",isFav(it));star.setAttribute("aria-label",favLabel(it));renderNav();}
     return;
   }
+  var cb=e.target.closest(".cmp");
+  if(cb){
+    toggleCmp(it.sid);
+    var on=state.cmp.indexOf(it.sid)>=0;
+    cb.setAttribute("aria-pressed",on);
+    cb.setAttribute("aria-label",(on?"Remove ":"Add ")+it.name+(on?" from":" to")+" the comparison");
+    renderTray();
+    return;
+  }
   var cp=e.target.closest(".copy");
   if(cp){
     copyText(compose(it)).then(function(ok){
@@ -1594,6 +1735,42 @@ $("lb-del").addEventListener("click",function(){
   },function(){btn.disabled=false;btn.classList.remove("sure");btn.textContent="Delete picture";$("lb-msg").textContent="That picture could not be deleted. Try again.";});
 });
 
+$("picks").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-sid]");if(!b) return;
+  toggleCmp(b.dataset.sid);render();
+});
+$("cmp-clear").addEventListener("click",function(){state.cmp=[];store.set("k2.cmp",state.cmp);$("tray-msg").textContent="";render();});
+$("cmp-open").addEventListener("click",openCompare);
+$("c-close").addEventListener("click",closeCompare);
+$("c-scrim").addEventListener("click",closeCompare);
+$("c-subject").addEventListener("input",function(){
+  state.subject=this.value;$("subject").value=state.subject;store.set("k2.subject",state.subject);
+  $("subject-clear").hidden=!state.subject;
+});
+$("c-copyall").addEventListener("click",function(){
+  var btn=this,items=cmpItems();
+  copyText(items.map(compose).join("\n\n-----\n\n")).then(function(ok){
+    if(ok){flash(btn,"Copied");$("c-msg").textContent="Copied "+items.length+" prompts, with a line of dashes between them.";}
+    else $("c-msg").textContent="Copying is blocked here. Use Copy prompt on each style.";
+  });
+});
+$("c-cols").addEventListener("click",function(e){
+  var col=e.target.closest(".c-col");if(!col) return;
+  var it=BYSID[col.dataset.sid];if(!it) return;
+  if(e.target.closest(".c-remove")){toggleCmp(it.sid);render();renderCompare();if(cmpOpen) $("c-close").focus();return;}
+  var cp=e.target.closest(".copy");
+  if(cp){
+    copyText(compose(it)).then(function(ok){
+      if(ok){flash(cp,"Copied");say(it.name+" prompt copied");}
+      else $("c-msg").textContent="Copying is blocked here. Choose Open style and copy from there.";
+    });
+    return;
+  }
+  if(e.target.closest(".c-open")){closeCompare();openDrawer(it.sid,$("cmp-open"));return;}
+  var pic=e.target.closest("button.c-pic"),cov=coverOf(it.sid);
+  if(pic&&cov) openLb(cov.id,pic);
+});
+
 $("editor").addEventListener("submit",function(e){e.preventDefault();if(ed) saveEditor();});
 $("e-scrim").addEventListener("click",closeEditor);
 $("e-close").addEventListener("click",closeEditor);
@@ -1668,6 +1845,11 @@ document.addEventListener("keydown",function(e){
   if(ed){
     if(e.key==="Escape"){e.preventDefault();closeEditor();}
     else if(e.key==="Tab") trap(e,$("editor"));
+    return;
+  }
+  if(cmpOpen){
+    if(e.key==="Escape"){e.preventDefault();closeCompare();}
+    else if(e.key==="Tab") trap(e,$("compare"));
     return;
   }
   if(openSid){
