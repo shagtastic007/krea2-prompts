@@ -1879,7 +1879,7 @@ $("withname").checked=state.withName;
 loadLocal();renderBar();
 connect();
 
-fetch("prompts.json").then(function(r){if(!r.ok) throw new Error(r.status);return r.json();}).then(function(rows){
+fetch("prompts.json",{cache:"no-cache"}).then(function(r){if(!r.ok) throw new Error(r.status);return r.json();}).then(function(rows){
   BASE=rows.filter(function(b){return b&&typeof b.name==="string"&&typeof b.text==="string"&&typeof b.cat==="string";});
   BASE.forEach(function(b){
     b.fkey=b.cat+"|"+b.name+(b.variant?"|"+b.variant:"");
