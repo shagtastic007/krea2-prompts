@@ -566,7 +566,7 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
             <span class="mini-tile" style="background:var(--c-cartoon)"></span>
           </div>
           <h4>Pictures and the Gallery</h4>
-          <p>Open a style and add pictures you made with it. The first one becomes the thumbnail on the style's card, and you can pick a different one by opening a picture. Gallery, on the left, shows every picture you added: resize the grid, search by style, and select a picture to copy its style's prompt.</p>
+          <p>Some styles come with a built-in example picture. Open a style to add pictures you made with it, then open one and choose Use as thumbnail to put it on the style's card. Gallery, on the left, shows every picture you added: resize the grid, search by style, and select a picture to copy its style's prompt.</p>
         </div>
         <div class="h-card">
           <div class="ill" aria-hidden="true"><span class="btn">Save prompt</span><span class="arrow">→</span><span class="tagf" aria-pressed="true">portrait</span><span class="tagf">winter</span></div>
@@ -873,7 +873,10 @@ function indexShots(){
   Object.keys(SHOTS).forEach(function(id){var x=SHOTS[id];(shotsBySid[x.sid]=shotsBySid[x.sid]||[]).push(x);});
   Object.keys(shotsBySid).forEach(function(k){shotsBySid[k].sort(function(a,b){return (b.at-a.at)||(a.id<b.id?1:-1);});});
 }
-function coverOf(sid){var x=SHOTS[LIB.covers[sid]];return x&&x.sid===sid?x:null;}
+/* A style's thumbnail is the picture the person chose, else the example that ships with the app. */
+function coverOf(sid){var x=SHOTS[LIB.covers[sid]];return x&&x.sid===sid?x:(SHOTS["ex-"+sid]||null);}
+function ownCount(){return Object.keys(SHOTS).filter(function(id){return !SHOTS[id].builtin;}).length;}
+function visibleShots(){return Object.keys(SHOTS).map(function(id){return SHOTS[id];}).filter(function(x){return !x.builtin||BYSID[x.sid];});}
 function idbReq(mode,fn){
   return new Promise(function(res,rej){
     try{var tx=idb.transaction("shots",mode),rq=fn(tx.objectStore("shots"));
@@ -963,7 +966,7 @@ function addImages(sid,files){
   var p=Promise.resolve();
   imgs.forEach(function(file){
     p=p.then(function(){
-      if(Object.keys(SHOTS).length>=1000) throw {code:"limit"};
+      if(ownCount()>=1000) throw {code:"limit"};
       return decode(file).then(function(src){
         return scaled(src,2048,.88).then(function(full){return scaled(src,560,.8).then(function(thumb){
           if(src.close) src.close();
@@ -987,7 +990,7 @@ function removeShot(shot){
   return gone.then(function(){
     delete SHOTS[shot.id];indexShots();
     if(LIB.covers[shot.sid]===shot.id){
-      var next=(shotsBySid[shot.sid]||[])[0];
+      var next=SHOTS["ex-"+shot.sid]?null:(shotsBySid[shot.sid]||[])[0];
       if(next) LIB.covers[shot.sid]=next.id; else delete LIB.covers[shot.sid];
       saveLocal();pushMeta();
     }
@@ -1001,7 +1004,7 @@ function renderGallery(){
   for(var i=0;i<n;i++) h+='<div class="gal-busy">Adding…</div>';
   list.forEach(function(x,i){
     h+='<button type="button" class="gal-t" data-shot="'+esc(x.id)+'" aria-label="Open picture '+(i+1)+" of "+list.length+(cov===x?", the thumbnail":"")+'">'
-      +'<img loading="lazy" src="'+esc(x.thumb)+'" alt="">'+(cov===x?'<span class="badge">Thumbnail</span>':'')+'</button>';
+      +'<img loading="lazy" src="'+esc(x.thumb)+'" alt="">'+(cov===x?'<span class="badge">Thumbnail</span>':x.builtin?'<span class="badge">Example</span>':'')+'</button>';
   });
   $("d-gal").innerHTML=h;
   $("gal-note").textContent=galMsg||(imgMode==="off"?"Pictures cannot be saved in this browser."
@@ -1017,11 +1020,13 @@ function fillLb(){
   $("lb-pos").textContent=(i+1)+" of "+ids.length;
   $("lb-img").src=x.full;$("lb-img").alt="Picture "+(i+1)+" of "+ids.length+(it?", "+it.name:"");
   $("lb-prev").disabled=i<=0;$("lb-next").disabled=i>=ids.length-1;
-  $("lb-copy").disabled=!it;$("lb-cover").disabled=!it;
+  $("lb-copy").disabled=!it;$("lb-cover").disabled=!it||(x.builtin&&cov);
   $("lb-open").hidden=!it||lbCtx!=="gallery";
-  $("lb-cover").textContent=cov?"Remove as thumbnail":"Use as thumbnail";
-  $("lb-msg").textContent=!it?"The style this picture belongs to was removed.":cov?"This is the thumbnail for the style.":"";
-  var del=$("lb-del");del.classList.remove("sure");del.textContent="Delete picture";del.disabled=false;
+  $("lb-cover").textContent=x.builtin&&cov?"Thumbnail":cov?"Remove as thumbnail":"Use as thumbnail";
+  $("lb-msg").textContent=!it?"The style this picture belongs to was removed."
+    :x.builtin?(cov?"Built-in example. It stays the thumbnail until you choose one of your own pictures.":"Built-in example for this style.")
+    :cov?"This is the thumbnail for the style.":"";
+  var del=$("lb-del");del.classList.remove("sure");del.textContent="Delete picture";del.disabled=false;del.hidden=!!x.builtin;
 }
 function openLb(id,from,list){
   var x=SHOTS[id];if(!x) return;
@@ -1096,7 +1101,7 @@ function renderNav(){
   var h=row("all","All styles",'<span class="sw multi"></span>',hit.length);
   h+=row("favorites","Favorites",'<span class="sw fav">'+STAR.replace('width="17" height="17"','width="15" height="15" fill="currentColor"')+'</span>',count("favorites"));
   h+="<h2>Saved</h2>";
-  h+=row("gallery","Gallery",icon(GRID),Object.keys(SHOTS).length);
+  h+=row("gallery","Gallery",icon(GRID),visibleShots().length);
   h+=row("prompts","Prompts",icon(LINES),Object.keys(LIB.prompts).length);
   h+="<h2>Categories</h2>";
   CATS.forEach(function(c){h+=row(c.slug,c.label,'<span class="sw" style="--sw:'+c.c+'"></span>',count(c.slug));});
@@ -1154,7 +1159,7 @@ function clearNote(title,body){return '<div class="note"><strong>'+esc(title)+'<
 /* All saved pictures, across every style. */
 function galleryList(){
   var t=terms();
-  var list=Object.keys(SHOTS).map(function(id){return SHOTS[id];}).filter(function(x){
+  var list=visibleShots().filter(function(x){
     if(!t.length) return true;
     var it=BYSID[x.sid];if(!it) return false;
     var hay=(it.name+" "+byKey[it.cat].label).toLowerCase();
@@ -1168,14 +1173,14 @@ function galleryList(){
   return list;
 }
 function renderGalleryView(){
-  var list=galleryList(),total=Object.keys(SHOTS).length,seen={},html="";
+  var list=galleryList(),total=visibleShots().length,seen={},html="";
   list.forEach(function(x){seen[x.sid]=1;});
   var ns=Object.keys(seen).length,n=list.length,q=state.q.trim();
   galShown=list.map(function(x){return x.id;});
-  plainHead("Gallery",imgMode===null?"Getting your pictures…":!total?"No pictures yet"
+  plainHead("Gallery",imgMode===null&&!total?"Getting your pictures…":!total?"No pictures yet"
     : q?n+(n===1?" picture":" pictures")+' in styles matching "'+q+'"'
     : n+(n===1?" picture":" pictures")+" in "+ns+(ns===1?" style":" styles"));
-  if(imgMode===null) html="";
+  if(imgMode===null&&!total) html="";
   else if(!total) html='<div class="note"><strong>No pictures yet</strong>Open any style and add pictures you made with it. They all collect here.<br><button type="button" class="btn" data-view="all">Browse styles</button></div>';
   else if(!n) html=clearNote('No pictures in styles matching "'+q+'"',"Search looks at the style name and its category.");
   else html='<div class="ggrid'+(state.tile<130?" small":"")+'" id="ggrid" style="--tile:'+state.tile+'px">'+list.map(function(x){
@@ -1720,12 +1725,12 @@ $("lb-next").addEventListener("click",function(){stepLb(1);});
 $("lb").addEventListener("click",function(e){if(e.target===this||e.target.classList.contains("lb-stage")) closeLb();});
 $("lb-cover").addEventListener("click",function(){
   var x=SHOTS[lbId];if(!x) return;
-  if(coverOf(x.sid)===x) delete LIB.covers[x.sid]; else LIB.covers[x.sid]=x.id;
+  if(x.builtin||coverOf(x.sid)===x) delete LIB.covers[x.sid]; else LIB.covers[x.sid]=x.id;
   saveLocal();pushMeta();render();renderGallery();fillLb();
-  say(LIB.covers[x.sid]===x.id?"Thumbnail set":"Thumbnail removed");
+  say(coverOf(x.sid)===x?"Thumbnail set":"Thumbnail removed");
 });
 $("lb-del").addEventListener("click",function(){
-  var btn=this,x=SHOTS[lbId];if(!x) return;
+  var btn=this,x=SHOTS[lbId];if(!x||x.builtin) return;
   if(!btn.classList.contains("sure")){btn.classList.add("sure");btn.textContent="Confirm delete";return;}
   var ids=lbIds(),i=ids.indexOf(lbId),next=ids[i+1]||ids[i-1];
   btn.disabled=true;
@@ -1794,7 +1799,7 @@ $("e-delete").addEventListener("click",function(){
   var it=BYSID[ed.sid];if(!it) return;
   if(it.custom){
     putStyle(it.sid,null);
-    (shotsBySid[it.sid]||[]).slice().forEach(function(x){removeShot(x).catch(noop);});
+    (shotsBySid[it.sid]||[]).filter(function(x){return !x.builtin;}).forEach(function(x){removeShot(x).catch(noop);});
   }else putStyle(it.sid,{kind:"hide",base:it.src.fkey,at:Date.now()});
   if(LIB.favs[it.fkey]){delete LIB.favs[it.fkey];saveLocal();pushMeta();}
   closeEditor();closeDrawer();refresh();say(it.name+" deleted");
@@ -1881,7 +1886,11 @@ fetch("prompts.json").then(function(r){if(!r.ok) throw new Error(r.status);retur
     b.sid="b"+hash(b.fkey)+hash("#"+b.fkey);
     if(typeof b.cut!=="number") b.cut=b.text.length;
     if(!Array.isArray(b.refs)) b.refs=[];
+    if(typeof b.img==="string"&&/^[A-Za-z0-9_-]{1,80}$/.test(b.img)){
+      SHOTS["ex-"+b.sid]={id:"ex-"+b.sid,sid:b.sid,at:0,w:0,h:0,thumb:"examples/t/"+b.img+".jpg",full:"examples/"+b.img+".jpg",a:null,builtin:true};
+    }
   });
+  indexShots();
   loaded=true;rebuild();render();
 }).catch(function(){
   $("summary").textContent="";
