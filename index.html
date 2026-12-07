@@ -77,10 +77,10 @@ button{cursor:pointer}
 kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--panel)}
 
 .main{overflow-y:auto;min-height:0;min-width:0}
-.head{padding:24px 32px 18px;display:flex;align-items:center;justify-content:space-between;gap:18px 32px}
-.head-main{flex:1 1 300px;min-width:0}
+.head{padding:24px 32px 18px;display:flex;flex-direction:column;gap:22px}
+.head-main{min-width:0}
 .head-main .btn{margin-top:18px}
-.banner{flex:0 1 500px;display:block;width:500px;max-width:50%;height:auto;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--line);border-radius:12px;background:var(--sunk);box-shadow:var(--shadow)}
+.banner{display:block;width:100%;max-width:1000px;height:auto;aspect-ratio:1800/497;object-fit:cover;border:1px solid var(--line);border-radius:14px;background:var(--sunk);box-shadow:var(--shadow)}
 .head h1{font:700 46px/1 var(--display);letter-spacing:-.03em;margin:0;text-wrap:balance;overflow-wrap:anywhere}
 .head .rule{display:flex;gap:4px;margin:14px 0 10px}
 .head .rule i{height:8px;width:56px;border-radius:1px;background:var(--c)}
@@ -307,8 +307,8 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
   .nav button[aria-current="true"] .n{color:inherit;opacity:.7}
   .nav .sw{width:10px;height:10px}
   .main{flex:1}
-  .head{padding:16px 16px 10px;flex-wrap:wrap}
-  .banner{order:-1;flex:1 1 100%;width:100%;max-width:none}
+  .head{padding:16px 16px 10px;gap:16px}
+  .banner{border-radius:10px}
   .head h1{font-size:34px}
   .tools{position:static;padding:10px 16px 12px}
   .results{padding:16px 16px 40px}
@@ -364,13 +364,13 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
 
   <main class="main" id="main">
     <header class="head">
+      <img class="banner" src="banner.jpg?v=2" width="1800" height="497" alt="Krea2 Style &amp; Prompt Library: one portrait shown in anime, watercolor, comic, sketch and cinematic styles">
       <div class="head-main">
         <h1 id="title">All styles</h1>
         <div class="rule" id="rule" aria-hidden="true"></div>
         <p id="summary">Loading styles…</p>
         <button class="btn big" id="new-style" type="button"><span aria-hidden="true">+</span> New style</button>
       </div>
-      <img class="banner" src="banner.jpg" width="1280" height="720" alt="Three small white robots with glowing blue eyes, each painted in a different style">
     </header>
 
     <section class="tools" aria-label="Search and prompt options">

@@ -26,7 +26,7 @@ Everything you add (styles, favorites, shortcuts, saved prompts and pictures) is
 |---|---|
 | `index.html` | The whole app: page, styling and code |
 | `prompts.json` | The built-in style list, one style per line |
-| `banner.jpg` | The picture beside the page title |
+| `banner.jpg` | The banner picture at the top of the page |
 | `examples/` | Built-in example pictures for styles, with small versions in `examples/t/` |
 | `favicon-32.png`, `icon-192.png`, `apple-touch-icon.png` | Tab, bookmark and home-screen icons |
 
