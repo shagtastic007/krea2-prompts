@@ -405,6 +405,7 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
       </div>
       <div class="opts" id="row-opts">
         <label class="chk" for="withname"><input id="withname" type="checkbox" checked> Include style name</label>
+        <label class="chk" for="realism" title="Off: people and things are redrawn the way the style builds them. On: they keep lifelike proportions and features."><input id="realism" type="checkbox"> Add realism</label>
         <div class="bar" id="bar" role="group" aria-label="Shortcuts">
           <span class="bar-label">Shortcuts</span>
           <span id="chips" style="display:contents"></span>
@@ -544,6 +545,7 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
       </div>
       <p>A prompt is made of up to four parts, in this order: your subject, the style's name, the style's description, then any shortcuts you switched on. Only the description is always there.</p>
       <p><strong>Include style name</strong> keeps or drops the name. <strong>Subject goes</strong> moves your subject to before or after the style.</p>
+      <p><strong>Add realism</strong> is off to begin with, so the style comes first: styles such as cartoons, toys, pixel art and paper craft add a sentence that redraws people the way that style builds them. Turn it on to keep lifelike proportions and features instead.</p>
     </section>
 
     <section>
@@ -669,6 +671,7 @@ var state={
   subject:store.get("k2.subject",""),
   order:store.get("k2.order","before"),
   withName:store.get("k2.withName",true)!==false,
+  realism:store.get("k2.realism",false)===true,
   on:store.get("k2.on",null),
   tile:Math.min(360,Math.max(90,+store.get("k2.tile",170)||170)),
   gsort:store.get("k2.gsort","new"),psort:store.get("k2.psort","new"),
@@ -761,7 +764,7 @@ function rebuild(){
     var o=LIB.styles[b.sid],it;
     if(o&&o.kind==="hide"){hiddenCount++;return;}
     if(o&&o.kind==="edit"){it=make(o.cat,o.name,o.text);it.edited=true;}
-    else it={cat:b.cat,name:b.name,text:b.text,cut:b.cut,refs:b.refs};
+    else it={cat:b.cat,name:b.name,text:b.text,cut:b.cut,refs:b.refs,build:b.build||""};
     it.sid=b.sid;it.fkey=b.fkey;it.src=b;
     it.base=!!b.base&&it.cat===b.cat;
     it.variant=it.name===b.name?b.variant:0;
@@ -785,7 +788,7 @@ function rebuild(){
     it.cat=c.key;
   });
   DATA=list;BYSID={};
-  DATA.forEach(function(it){BYSID[it.sid]=it;it.hay=(it.name+" "+it.text+" "+byKey[it.cat].label).toLowerCase();});
+  DATA.forEach(function(it){BYSID[it.sid]=it;it.hay=(it.name+" "+it.text+" "+(it.build||"")+" "+byKey[it.cat].label).toLowerCase();});
 }
 
 /* ---------- saving ---------- */
@@ -1053,9 +1056,23 @@ function stepLb(d){
 
 /* ---------- prompt ---------- */
 function activeShortcuts(){return shortcuts().filter(function(x){return state.on[x.id];});}
+var REALISM="The subject keeps realistic proportions and lifelike features.";
+/* The style description, plus one extra sentence placed just before the references:
+   the style's own build wording by default, or the realism line when "Add realism" is on. */
+function styleText(it){
+  var t=it.text.replace(/\s+$/,""),extra=state.realism?REALISM:(it.build||"");
+  if(extra){
+    var cut=Math.min(typeof it.cut==="number"?it.cut:t.length,t.length),head=t.slice(0,cut).replace(/\s+$/,""),tail=t.slice(cut);
+    if(!/[.!?]$/.test(head)) head+=".";
+    if(/^\s*Influenced by:/i.test(tail)) t=head+" "+extra+tail;
+    else if(/\S/.test(tail)) t=head+" "+extra.replace(/[.\s]+$/,"")+tail;
+    else t=head+" "+extra;
+  }
+  if(!/[.!?]$/.test(t)) t+=".";
+  return t;
+}
 function compose(it){
-  var style=it.text.replace(/\s+$/,"");
-  if(!/[.!?]$/.test(style)) style+=".";
+  var style=styleText(it);
   if(state.withName) style=it.name+": "+style;
   var subj=state.subject.trim().replace(/[.\s]+$/,"");
   var out=!subj?style:(state.order==="before"?subj+". "+style:style+" "+subj+".");
@@ -1643,6 +1660,7 @@ $("subject").addEventListener("input",function(){state.subject=this.value;store.
 $("subject-clear").addEventListener("click",function(){state.subject="";$("subject").value="";store.set("k2.subject","");this.hidden=true;$("subject").focus();});
 $("order").addEventListener("change",function(){state.order=this.value;store.set("k2.order",state.order);});
 $("withname").addEventListener("change",function(){state.withName=this.checked;store.set("k2.withName",state.withName);});
+$("realism").addEventListener("change",function(){state.realism=this.checked;store.set("k2.realism",state.realism);});
 $("bar").addEventListener("click",function(e){
   if(e.target.closest("#sc-add")){openEditor("shortcut");return;}
   var chip=e.target.closest(".chip");if(!chip) return;
@@ -1880,7 +1898,7 @@ window.addEventListener("hashchange",function(){
 /* ---------- start ---------- */
 $("strip").innerHTML=BASE_CATS.map(function(c){return '<i style="background:'+c.c+'"></i>';}).join("");
 $("tile").value=state.tile;$("subject").value=state.subject;$("order").value=state.order;
-$("withname").checked=state.withName;
+$("withname").checked=state.withName;$("realism").checked=state.realism;
 loadLocal();renderBar();
 connect();
 
@@ -1891,6 +1909,7 @@ fetch("prompts.json",{cache:"no-cache"}).then(function(r){if(!r.ok) throw new Er
     b.sid="b"+hash(b.fkey)+hash("#"+b.fkey);
     if(typeof b.cut!=="number") b.cut=b.text.length;
     if(!Array.isArray(b.refs)) b.refs=[];
+    b.build=typeof b.build==="string"?b.build.trim().slice(0,1200):"";
     if(typeof b.img==="string"&&/^[A-Za-z0-9_-]{1,80}$/.test(b.img)){
       SHOTS["ex-"+b.sid]={id:"ex-"+b.sid,sid:b.sid,at:0,w:0,h:0,thumb:"examples/t/"+b.img+".jpg",full:"examples/"+b.img+".jpg",a:null,builtin:true};
     }
