@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Krea 2 Style Library</title>
+<meta name="claude:search" content="Krea 2 Style Library: a searchable contact sheet of 363 image-generation style prompts grouped by category, most with an example picture. Type a subject, pick a style and copy the finished prompt; switch between Styles, Gallery and Prompts views. Dark film-strip look with numbered frames. Also called a prompt library, style gallery or style reference.">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -2124,6 +2125,10 @@ function selfTest(){
 }
 
 /* ---------- start ---------- */
+document.addEventListener("error",function(e){
+  var t=e.target,src=t&&t.tagName==="IMG"?t.getAttribute("src")||"":"";
+  if(src.indexOf("examples/t/")===0&&!t.getAttribute("data-fb")){t.setAttribute("data-fb","1");t.src="examples/"+src.slice(11);}
+},true);
 $("strip").innerHTML=BASE_CATS.map(function(c){return '<i style="background:'+c.c+'"></i>';}).join("");
 $("tile").value=state.tile;$("subject").value=state.subject;$("order").value=state.order;
 $("withname").checked=state.withName;$("realism").checked=state.realism;
@@ -2144,9 +2149,24 @@ fetch("prompts.json",{cache:"no-cache"}).then(function(r){if(!r.ok) throw new Er
       SHOTS["ex-"+b.sid]={id:"ex-"+b.sid,sid:b.sid,at:0,w:0,h:0,thumb:"examples/t/"+b.img+".jpg",full:"examples/"+b.img+".jpg",a:null,builtin:true};
     }
   });
-  indexShots();
-  loaded=true;rebuild();render();
-  if(/[?&]selftest\b/.test(location.search)) selfTest();
+  /* Some copies of this page carry one picture per style and no small ones. Ask for one small picture first:
+     if it is not there, the full picture stands in for the small one everywhere. */
+  var first=null,started=false;
+  BASE.some(function(b){first=SHOTS["ex-"+b.sid]||null;return !!first;});
+  function start(single){
+    if(started) return;started=true;
+    if(single) BASE.forEach(function(b){var x=SHOTS["ex-"+b.sid];if(x) x.thumb=x.full;});
+    indexShots();
+    loaded=true;rebuild();render();
+    if(/[?&]selftest\b/.test(location.search)) selfTest();
+  }
+  if(!first) start(false);
+  else{
+    var probe=new Image();
+    probe.onload=function(){start(false);};probe.onerror=function(){start(true);};
+    probe.src=first.thumb;
+    setTimeout(function(){start(false);},4000);
+  }
 }).catch(function(){
   $("summary").textContent="";
   $("results").innerHTML='<div class="note"><strong>The style list did not load</strong>Reload the page to try again.</div>';
