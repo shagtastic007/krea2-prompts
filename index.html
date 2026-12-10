@@ -286,6 +286,21 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
 .d-foot .msg{font-size:13.5px;color:var(--muted)}
 .drawer.drop{outline:3px dashed var(--c);outline-offset:-8px}
 
+/* The open style's picture, large, in the space beside the detail panel. Always dark, like the viewer. */
+.stage{position:fixed;z-index:21;top:0;bottom:0;left:0;right:min(540px,100%);display:grid;place-items:center;padding:28px;background:rgba(6,6,7,.9);color:#eceee9;color-scheme:dark;animation:stage-in .16s ease-out}
+@keyframes stage-in{from{opacity:0}to{opacity:1}}
+.st-pic{all:unset;display:block;line-height:0;cursor:zoom-in}
+.st-pic img{--ar:1.5;display:block;height:min(100vh - 56px,(100vw - 540px - 56px)/var(--ar));aspect-ratio:var(--ar);object-fit:contain;background:var(--film);border:6px solid var(--film);border-radius:3px;box-shadow:0 18px 60px rgba(0,0,0,.6)}
+.st-pic:focus-visible{outline:2px solid var(--edge);outline-offset:4px}
+.st-x{position:absolute;top:16px;right:16px;width:60px;height:60px;padding:0 0 4px;border:0;border-radius:50%;background:#eceee9;color:#111315;font:400 42px/1 var(--body);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.st-x:hover,.st-x:focus-visible{background:var(--edge);color:var(--on-edge)}
+.st-none{margin:0;font-size:15px;color:#9aa3aa}
+/* Where there is no room beside the panel, the picture heads the panel instead. */
+.d-hero{all:unset;display:none;line-height:0;cursor:zoom-in}
+.d-hero img{--ar:1.5;display:block;width:100%;box-sizing:border-box;aspect-ratio:var(--ar);object-fit:contain;background:var(--film);border:4px solid var(--film);border-radius:3px}
+.d-hero:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (max-width:1099px){.stage{display:none}.d-hero:not([hidden]){display:block}}
+
 /* pictures inside a style */
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
 .gal-t,.gal-add,.gal-busy{position:relative;aspect-ratio:1;border:4px solid var(--film);border-radius:3px}
@@ -547,6 +562,11 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
 </div>
 
 <div class="scrim" id="scrim" hidden></div>
+<div class="stage" id="stage" hidden>
+  <button class="st-pic" id="st-pic" type="button" tabindex="-1" aria-label="Open this picture in the viewer"><img id="st-img" alt=""></button>
+  <p class="st-none" id="st-none" hidden>No picture for this style yet</p>
+  <button class="st-x" id="st-close" type="button" tabindex="-1" aria-label="Close and go back to the styles">×</button>
+</div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-name" hidden>
   <div class="d-bar">
     <span class="d-cat"><i></i><span id="d-cat"></span></span>
@@ -560,6 +580,7 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
       <h2 id="d-name"></h2>
       <button class="star" id="d-star" type="button" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2.6 2.3 4.7 5.2.8-3.8 3.6.9 5.2L10 14.4l-4.6 2.5.9-5.2L2.5 8.1l5.2-.8z"/></svg></button>
     </div>
+    <button class="d-hero" id="d-hero" type="button" aria-label="Open this picture in the viewer" hidden><img id="d-hero-img" alt=""></button>
     <div>
       <h3>Gallery <span class="count" id="d-gal-n"></span></h3>
       <div class="gal" id="d-gal"></div>
@@ -1134,8 +1155,24 @@ function removeShot(shot){
     }
   });
 }
+var stageId=null;
+function fillStage(){
+  var it=BYSID[openSid],st=$("stage"),imgs=[$("st-img"),$("d-hero-img")];
+  var cov=it?coverOf(it.sid):null;
+  st.hidden=!it;$("st-pic").hidden=!cov;$("st-none").hidden=!!cov;$("d-hero").hidden=!cov;
+  if(!cov){stageId=null;imgs.forEach(function(img){img.removeAttribute("src");});return;}
+  if(stageId===cov.id) return;
+  stageId=cov.id;
+  imgs.forEach(function(img){
+    img.removeAttribute("src");img.alt="Example of "+it.name;
+    img.style.setProperty("--ar",cov.w>0&&cov.h>0?(cov.w/cov.h).toFixed(4):"1.5");
+    img.onload=function(){if(img.naturalWidth&&img.naturalHeight) img.style.setProperty("--ar",(img.naturalWidth/img.naturalHeight).toFixed(4));};
+    img.src=cov.full;
+  });
+}
 function renderGallery(){
   var it=BYSID[openSid];if(!it) return;
+  fillStage();
   var list=shotsBySid[it.sid]||[],cov=coverOf(it.sid),n=busy[it.sid]||0,can=imgMode==="cloud"||imgMode==="local";
   $("d-gal-n").textContent=list.length?"· "+list.length:"";
   var h='<button type="button" class="gal-add" id="gal-add"'+(can?"":" disabled")+'>+ Add<br>picture</button>';
@@ -1630,7 +1667,7 @@ function openDrawer(sid,from){
   fillDrawer();$("d-close").focus();
 }
 function closeDrawer(){
-  openSid=null;$("scrim").hidden=true;$("drawer").hidden=true;renderPreview();
+  openSid=null;$("scrim").hidden=true;$("drawer").hidden=true;fillStage();renderPreview();
   if(lastFocus&&document.contains(lastFocus)) lastFocus.focus();
   lastFocus=null;
 }
@@ -1911,6 +1948,10 @@ $("lb-open").addEventListener("click",function(){
 });
 
 $("scrim").addEventListener("click",closeDrawer);
+$("stage").addEventListener("click",function(e){if(e.target===this) closeDrawer();});
+$("st-close").addEventListener("click",closeDrawer);
+$("st-pic").addEventListener("click",function(){if(stageId&&SHOTS[stageId]) openLb(stageId,this);});
+$("d-hero").addEventListener("click",function(){if(stageId&&SHOTS[stageId]) openLb(stageId,this);});
 $("d-close").addEventListener("click",closeDrawer);
 $("d-prev").addEventListener("click",function(){step(-1);});
 $("d-next").addEventListener("click",function(){step(1);});
