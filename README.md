@@ -12,7 +12,9 @@ Pick a style, say what the picture shows, and copy the finished prompt into Krea
 - **Shortcuts**: reusable bits of text (a character sheet layout is included) that you switch on to add to the end of every prompt.
 - **Compare**: pick two to four styles and see them side by side with their pictures, using one subject for all of them.
 - **Your own styles**: add, edit and delete styles and categories.
-- **Examples**: some styles come with a built-in example picture showing the look.
+- **Random**: spins through the styles on screen and opens the one it stops on.
+- **Size**: a slider sets how large the style cards are.
+- **Examples**: some styles come with a built-in example picture showing the look. Select the large picture of an open style to zoom in.
 - **Pictures**: attach images you made with a style, choose one as the style's thumbnail, and browse them all in the Gallery.
 - **Saved prompts**: keep full prompts that worked, tag them, and find them later by tag, star or search.
 - **How this works**: a short illustrated guide, opened from the button at the top right.

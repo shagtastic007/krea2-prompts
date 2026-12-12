@@ -70,7 +70,7 @@ button{cursor:pointer}
 .strip{display:flex;height:5px}
 .strip i{flex:1}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:9px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
-.find{flex:1 1 340px;max-width:720px;min-width:0;display:flex;align-items:center;gap:12px;margin-left:8px}
+.find{flex:1 1 340px;max-width:720px;min-width:min(100%,400px);display:flex;align-items:center;gap:12px;margin-left:8px}
 .brand{margin:0;font:800 17px/1 var(--body);letter-spacing:-.01em;white-space:nowrap}
 .brand small{font:500 17px/1 var(--body);color:var(--muted);margin-right:6px}
 .views{display:flex;gap:2px;margin-left:auto}
@@ -131,7 +131,8 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
 .linkbtn{all:unset;cursor:pointer;font-size:14px;text-decoration:underline;text-underline-offset:2px}
 .linkbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:3px}
 .size{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);white-space:nowrap}
-.size input{width:120px;accent-color:var(--ink)}
+.size input{width:100px;accent-color:var(--ink)}
+.find .field{min-width:150px}
 
 .btn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);font-weight:600;font-size:13.5px;white-space:nowrap}
 .btn:hover{border-color:var(--ink)}
@@ -172,29 +173,46 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
 .group h2 i{width:10px;height:10px;border-radius:1px;background:var(--c)}
 .group h2 span{font-weight:400;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
 .group h2::after{content:"";flex:1;height:1px;background:var(--line)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(226px,1fr));gap:12px 10px}
-.frame{position:relative;display:flex;flex-direction:column;min-width:0;padding:5px 5px 0;background:var(--film);color:var(--film-ink);border-radius:3px;cursor:pointer;box-shadow:var(--rest);transition:transform .14s ease,box-shadow .14s ease}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--card,226px),100%),1fr));gap:12px 10px}
+.frame{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--clear);color:#fff;border-radius:8px;overflow:hidden;cursor:pointer;box-shadow:var(--rest);transition:transform .14s ease,box-shadow .14s ease}
 .frame:hover,.frame:focus-within{transform:translateY(-3px);box-shadow:var(--lift)}
 .frame:active{transform:translateY(-1px)}
 .frame:has(.cmp[aria-pressed="true"]){outline:2px solid var(--mark);outline-offset:2px}
-.win{position:relative;aspect-ratio:3/2;border-radius:2px;overflow:hidden;background:var(--clear)}
+.win{position:relative;flex:1 0 auto;aspect-ratio:3/2;overflow:hidden;background:var(--clear)}
 .card-img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
 .blank{height:100%;display:flex;flex-direction:column;gap:6px;padding:11px 12px 10px 13px;border-left:4px solid var(--c);color:var(--ink)}
 .desc{margin:0;font-size:13px;line-height:1.42;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .refs{margin:auto 0 0;font-size:11.5px;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.frame .copy{position:absolute;right:7px;bottom:7px;height:30px;padding:0 10px;border:0;background:var(--edge);color:var(--on-edge);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.35);opacity:0;transform:translateY(4px);transition:opacity .12s ease,transform .12s ease}
+.frame .copy{position:absolute;right:8px;top:8px;height:30px;padding:0 10px;border:0;background:var(--edge);color:var(--on-edge);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.35);opacity:0;transform:translateY(-4px);transition:opacity .12s ease,transform .12s ease}
 .frame:hover .copy,.frame:focus-within .copy,.frame .copy.done{opacity:1;transform:none}
-@media (hover:none){.frame .copy{opacity:1;transform:none}}
-.rebate{display:flex;align-items:center;gap:6px;min-height:36px;padding:3px 0 3px 3px}
+/* Touch screens have no hover, so the copy button always shows there: icon only, to leave the picture clear. */
+@media (hover:none){
+  .frame .copy{opacity:1;transform:none;width:32px;height:32px;padding:0;justify-content:center}
+  .frame .copy span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+/* The title sits on the picture's lower edge over a soft fade. Clicks on the fade itself fall through to the card. */
+.rebate{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:30px 5px 4px 10px;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.48) 52%,rgba(0,0,0,0));pointer-events:none}
+.rebate>*{pointer-events:auto}
+.rebate h3{text-shadow:0 1px 2px rgba(0,0,0,.65)}
+/* A style with no picture shows its description instead, so its title goes underneath on the same pale card. */
+.frame:has(.blank){color:var(--ink)}
+.frame:has(.blank) .rebate{position:static;padding:2px 5px 4px 13px;background:none}
+.frame:has(.blank) .rebate h3{text-shadow:none}
+.frame:has(.blank) .fno{color:var(--muted)}
+.frame:has(.blank) .mark{color:var(--muted)}
+.frame:has(.blank) .mark:hover{background:var(--sunk);color:var(--ink)}
+.frame:has(.blank) .tag{border-color:var(--line);color:var(--muted)}
+.frame:has(.blank) .star[aria-pressed="true"]{color:var(--edge)}
+.frame:has(.blank) .copy{top:auto;bottom:7px}
 .fno{flex:none;min-width:25px;font:600 12.5px/1 var(--body);font-stretch:var(--narrow);letter-spacing:.05em;color:var(--edge);font-variant-numeric:tabular-nums}
 .rebate>i{flex:none;width:8px;height:8px;border-radius:1px;background:var(--c)}
 .rebate h3{flex:1;min-width:0;max-height:2.4em;margin:0;font:600 13.5px/1.2 var(--body);font-stretch:88%;letter-spacing:.005em;overflow:hidden}
 .rebate h3 button{all:unset;cursor:pointer;display:inline;overflow-wrap:break-word}
 .rebate h3 button:focus-visible{outline:2px solid var(--edge);outline-offset:2px;border-radius:2px}
 .tag{display:inline-block;vertical-align:1px;margin-left:6px;padding:0 5px;border:1px solid var(--line);border-radius:2px;font:500 10.5px/1.5 var(--body);letter-spacing:.02em;color:var(--muted);white-space:nowrap}
-.frame .tag{border-color:var(--film-line);color:var(--film-muted)}
-.mark{flex:none;width:28px;height:28px;padding:0;border:0;border-radius:3px;background:none;color:var(--film-muted);display:grid;place-items:center}
-.mark:hover{background:#26282b;color:var(--film-ink)}
+.frame .tag{border-color:rgba(255,255,255,.45);color:rgba(255,255,255,.88)}
+.mark{flex:none;width:28px;height:28px;padding:0;border:0;border-radius:3px;background:none;color:rgba(255,255,255,.85);display:grid;place-items:center}
+.mark:hover{background:rgba(255,255,255,.22);color:#fff}
 .mark:focus-visible{outline-color:var(--edge)}
 .mark svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 .star[aria-pressed="true"]{color:var(--edge)}
@@ -205,6 +223,18 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
 .frame .cmp[aria-pressed="true"]{color:#fff;background:var(--mark)}
 .frame .cmp[aria-pressed="true"] .tick{display:block}
 .frame .cmp[aria-pressed="true"] .pair{display:none}
+/* Narrow cards (a phone, or a small size picked with the slider): the title keeps the lower edge to itself
+   and the star and compare buttons move to the top left corner. The page sets .compact on <body>. */
+:where(.compact) .rebate{inset:0;align-items:flex-end;gap:5px;padding:0 7px 6px 8px;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.46) 55%,rgba(0,0,0,0)) bottom/100% 60px no-repeat}
+:where(.compact) .rebate .fno{margin-bottom:2px}
+:where(.compact) .rebate>i{margin-bottom:4px}
+:where(.compact) .rebate .mark{position:absolute;top:6px;border-radius:50%;background:rgba(0,0,0,.45)}
+:where(.compact) .rebate .star{left:6px}
+:where(.compact) .rebate .cmp{left:38px}
+.compact .frame:has(.blank) .rebate{align-items:center;padding:2px 4px 4px 11px}
+.compact .frame:has(.blank) .rebate .fno,.compact .frame:has(.blank) .rebate>i{margin-bottom:0}
+.compact .frame:has(.blank) .rebate .mark{position:static}
+.compact .frame:has(.blank) .rebate .star,.compact .frame:has(.blank) .rebate .cmp:not([aria-pressed="true"]){background:none}
 
 .note{padding:34px 20px;border:1px dashed var(--muted);border-radius:var(--r);text-align:center;color:var(--muted)}
 .note strong{display:block;font:700 19px var(--body);color:var(--ink);margin-bottom:4px}
@@ -289,8 +319,11 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
 /* The open style's picture, large, in the space beside the detail panel. Always dark, like the viewer. */
 .stage{position:fixed;z-index:21;top:0;bottom:0;left:0;right:min(540px,100%);display:grid;place-items:center;padding:28px;background:rgba(6,6,7,.9);color:#eceee9;color-scheme:dark;animation:stage-in .16s ease-out}
 @keyframes stage-in{from{opacity:0}to{opacity:1}}
-.st-pic{all:unset;display:block;line-height:0;cursor:zoom-in}
-.st-pic img{--ar:1.5;display:block;height:min(100vh - 56px,(100vw - 540px - 56px)/var(--ar));aspect-ratio:var(--ar);object-fit:contain;background:var(--film);border:6px solid var(--film);border-radius:3px;box-shadow:0 18px 60px rgba(0,0,0,.6)}
+/* Clicking the picture zooms into the spot clicked; moving the pointer looks around; clicking again zooms back out. */
+.st-pic{all:unset;display:block;line-height:0;cursor:zoom-in;overflow:hidden;border:6px solid var(--film);border-radius:3px;background:var(--film);box-shadow:0 18px 60px rgba(0,0,0,.6)}
+.st-pic img{--ar:1.5;display:block;height:min(100vh - 68px,(100vw - 540px - 68px)/var(--ar));aspect-ratio:var(--ar);object-fit:contain;transition:transform .18s ease}
+.st-pic.zoomed{cursor:zoom-out;touch-action:none}
+.st-pic.zoomed img{transform:scale(2.5)}
 .st-pic:focus-visible{outline:2px solid var(--edge);outline-offset:4px}
 .st-x{position:absolute;top:16px;right:16px;width:60px;height:60px;padding:0 0 4px;border:0;border-radius:50%;background:#eceee9;color:#111315;font:400 42px/1 var(--body);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 .st-x:hover,.st-x:focus-visible{background:var(--edge);color:var(--on-edge)}
@@ -300,6 +333,20 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
 .d-hero img{--ar:1.5;display:block;width:100%;box-sizing:border-box;aspect-ratio:var(--ar);object-fit:contain;background:var(--film);border:4px solid var(--film);border-radius:3px}
 .d-hero:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (max-width:1099px){.stage{display:none}.d-hero:not([hidden]){display:block}}
+
+/* Random: a reel of style cards spins behind a window and stops on the pick. */
+.slot{position:fixed;inset:0;z-index:60;display:grid;place-items:center;place-content:center;gap:16px;background:rgba(6,6,7,.9);color:#fff;color-scheme:dark;cursor:pointer;outline:0}
+.slot-box{--h:min(300px,34vh);position:relative}
+.slot-box::before,.slot-box::after{content:"";position:absolute;top:50%;margin-top:-11px;border:11px solid transparent}
+.slot-box::before{left:-26px;border-left-color:var(--edge)}
+.slot-box::after{right:-26px;border-right-color:var(--edge)}
+.slot-win{width:min(calc(var(--h)*1.5),100vw - 76px);height:calc(var(--h)*1.9);overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 25%,#000 75%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 25%,#000 75%,transparent)}
+.slot-reel{will-change:transform}
+.slot-card{position:relative;height:var(--h);margin-bottom:calc(var(--h)*.06);border-radius:8px;overflow:hidden;background:#1d1f21;display:grid;place-items:center}
+.slot-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.slot-card span{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 11px;background:linear-gradient(to top,rgba(0,0,0,.84),rgba(0,0,0,0));font:600 16px/1.2 var(--body);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.slot-card.hit{outline:3px solid var(--edge);outline-offset:-3px}
+.slot-msg{margin:0;min-height:1.4em;font:600 17px/1.3 var(--body);text-align:center}
 
 /* pictures inside a style */
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
@@ -430,9 +477,12 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
 .part b{font:600 12.5px var(--body);color:var(--muted)}
 
 /* ---------- narrower screens ---------- */
-@media (max-width:1180px){
+/* Below a wide desktop the search box needs the room more than these two labels do. */
+@media (max-width:1500px){
   #help-open span:last-child{display:none}
   #help-open{padding:0 8px}
+  .find .sel{font-size:0;gap:0}
+  .find .sel select{font-size:13.5px}
 }
 @media (max-width:1020px){
   .head{flex-wrap:wrap}
@@ -444,20 +494,24 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
   .brand small{display:none}
   .views button{padding:0 8px;height:32px}
   .views .n{display:none}
-  .find{order:5;flex:1 1 180px;max-width:none;min-width:0;gap:8px;margin-left:0}
+  .top{align-items:flex-start}
+  .brand,.views{align-self:center}
+  /* The search box keeps a row to itself; Order and Size share the row under it. */
+  .find{order:5;flex:1 1 180px;flex-wrap:wrap;max-width:none;min-width:0;gap:8px;margin-left:0}
+  .find .field{flex:1 1 100%}
+  .find .size{flex:1 1 60px;min-width:0;font-size:0;gap:0}
+  .find .size input{width:100%;min-width:0}
   #new-style{order:6;padding:0 10px}
+  #random{order:6;padding:0 9px}
+  #random span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   #new-style span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   #help-open{order:7}
   .find .sel{font-size:0;gap:0}
   .find .sel select{font-size:13.5px;max-width:112px}
   .field .slash{display:none}
-  .rebate{flex-wrap:wrap;gap:0 6px;padding:5px 0 2px 3px}
-  .rebate h3{order:-1;flex:1 1 100%;padding-right:4px}
-  .rebate .star{margin-left:auto}
-  .size input{width:90px}
   .nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 4px}
   .app>.main{padding:12px 12px 32px}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px 8px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(min(var(--card,158px),100%),1fr));gap:10px 8px}
   .blank{padding:8px 9px 8px 9px}
   .blank .desc{-webkit-line-clamp:4;font-size:12px;line-height:1.36}
   .blank .refs{display:none}
@@ -497,6 +551,7 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
     </label>
     </div>
     <nav class="views" id="views" aria-label="Sections"></nav>
+    <button class="btn" id="random" type="button" title="Open a style picked at random"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2.5"/><circle cx="5.4" cy="5.4" r=".9" fill="currentColor" stroke="none"/><circle cx="10.6" cy="5.4" r=".9" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r=".9" fill="currentColor" stroke="none"/><circle cx="5.4" cy="10.6" r=".9" fill="currentColor" stroke="none"/><circle cx="10.6" cy="10.6" r=".9" fill="currentColor" stroke="none"/></svg><span>Random</span></button>
     <button class="btn" id="new-style" type="button"><span aria-hidden="true">+</span><span> New style</span></button>
     <button class="btn" id="help-open" type="button" aria-label="How this works"><span class="qmark" aria-hidden="true">?</span> <span>How this works</span></button>
   </header>
@@ -561,9 +616,13 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
   </footer>
 </div>
 
+<div class="slot" id="slot" role="dialog" aria-modal="true" aria-label="Picking a style at random" tabindex="-1" hidden>
+  <div class="slot-box"><div class="slot-win"><div class="slot-reel" id="slot-reel"></div></div></div>
+  <p class="slot-msg" id="slot-msg" aria-live="polite"></p>
+</div>
 <div class="scrim" id="scrim" hidden></div>
 <div class="stage" id="stage" hidden>
-  <button class="st-pic" id="st-pic" type="button" tabindex="-1" aria-label="Open this picture in the viewer"><img id="st-img" alt=""></button>
+  <button class="st-pic" id="st-pic" type="button" tabindex="-1" aria-label="Zoom in on this picture"><img id="st-img" alt=""></button>
   <p class="st-none" id="st-none" hidden>No picture for this style yet</p>
   <button class="st-x" id="st-close" type="button" tabindex="-1" aria-label="Close and go back to the styles">×</button>
 </div>
@@ -734,6 +793,11 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
           <p>Select the star on any style to keep it under Favorites, next to All styles in the category strip.</p>
         </div>
         <div class="h-card">
+          <div class="ill" aria-hidden="true"><span class="btn">Random</span><span class="arrow">→</span><span class="mini-tile" style="background:var(--c-photo)"></span></div>
+          <h4>Random, size and zoom</h4>
+          <p>Random spins through the styles you are looking at and opens the one it stops on; search or pick a category first to draw from just those. The Size slider next to the order menu makes the style cards larger or smaller. With a style open, select its large picture to zoom in, move the pointer to look around, and select it again to zoom back out.</p>
+        </div>
+        <div class="h-card">
           <div class="ill" aria-hidden="true"><kbd>/</kbd><kbd>←</kbd><kbd>→</kbd><kbd>Esc</kbd></div>
           <h4>Keyboard</h4>
           <p><kbd>/</kbd> jumps to search. <kbd>←</kbd> and <kbd>→</kbd> step through styles or pictures while one is open. <kbd>Esc</kbd> closes whatever is open.</p>
@@ -824,12 +888,21 @@ var state={
   realism:store.get("k2.realism",false)===true,
   on:store.get("k2.on",null),
   tile:Math.min(360,Math.max(90,+store.get("k2.tile",170)||170)),
+  card:(function(v){return v>=140&&v<=520?v:0;})(+store.get("k2.card",0)||0),   /* 0: the size the layout picks */
   gsort:store.get("k2.gsort","new"),psort:store.get("k2.psort","new"),
   ptags:{},pstar:false,
   cmp:(store.get("k2.cmp",[])||[]).filter(function(x){return typeof x==="string";}).slice(0,4),
   cur:null,pv:store.get("k2.pv",false)===true
 };
 function kind(){return state.view==="gallery"?"gallery":state.view==="prompts"?"prompts":"styles";}
+/* Style card size. --card is only set once the slider has been used; until then the layout's own size applies. */
+var NARROW=window.matchMedia?window.matchMedia("(max-width:760px)"):{matches:false};
+function applyCard(){
+  var root=document.documentElement;
+  if(state.card) root.style.setProperty("--card",state.card+"px"); else root.style.removeProperty("--card");
+  document.body.classList.toggle("compact",state.card?state.card<200:NARROW.matches);
+}
+if(NARROW.addEventListener) NARROW.addEventListener("change",applyCard);
 if(!state.on||typeof state.on!=="object") state.on=store.get("k2.sheetOn",false)===true?{sheet:true}:{};
 
 function str(v,max){return typeof v==="string"?v.slice(0,max):"";}
@@ -1156,9 +1229,21 @@ function removeShot(shot){
   });
 }
 var stageId=null;
+function stLook(e){
+  var r=$("st-pic").getBoundingClientRect();
+  var x=Math.min(100,Math.max(0,(e.clientX-r.left)/r.width*100)),y=Math.min(100,Math.max(0,(e.clientY-r.top)/r.height*100));
+  $("st-img").style.transformOrigin=x.toFixed(2)+"% "+y.toFixed(2)+"%";
+}
+function stZoom(on,e){
+  var b=$("st-pic");
+  if(on){if(e&&(e.clientX||e.clientY)) stLook(e); else $("st-img").style.transformOrigin="50% 50%";}
+  b.classList.toggle("zoomed",!!on);
+  b.setAttribute("aria-label",on?"Zoom back out":"Zoom in on this picture");
+}
 function fillStage(){
   var it=BYSID[openSid],st=$("stage"),imgs=[$("st-img"),$("d-hero-img")];
   var cov=it?coverOf(it.sid):null;
+  if(!cov||stageId!==cov.id) stZoom(false);
   st.hidden=!it;$("st-pic").hidden=!cov;$("st-none").hidden=!!cov;$("d-hero").hidden=!cov;
   if(!cov){stageId=null;imgs.forEach(function(img){img.removeAttribute("src");});return;}
   if(stageId===cov.id) return;
@@ -1381,7 +1466,14 @@ function cardHTML(it){
 
 function chrome(k){
   $("slate").hidden=k!=="styles";
-  $("size-wrap").hidden=k!=="gallery";
+  $("size-wrap").hidden=k==="prompts";
+  var tl=$("tile");
+  if(k!=="prompts"&&tl.dataset.kind!==k){
+    if(k==="gallery"){tl.min=90;tl.max=360;tl.value=state.tile;}
+    else{tl.min=140;tl.max=520;tl.value=state.card||(NARROW.matches?158:226);}
+    tl.dataset.kind=k;
+  }
+  var rnd=$("random");rnd.hidden=k!=="styles";
   var lead=k==="styles"&&state.view==="all"&&!state.q.trim();
   $("head").classList.toggle("lead",lead);$("banner").hidden=!lead;
   var add=$("new-style");add.hidden=k==="gallery";add.lastChild.textContent=k==="prompts"?" New prompt":" New style";
@@ -1672,6 +1764,48 @@ function closeDrawer(){
   if(lastFocus&&document.contains(lastFocus)) lastFocus.focus();
   lastFocus=null;
 }
+/* ---------- random pick ---------- */
+var slot=null;
+function endSlot(){
+  if(!slot) return;
+  if(slot.anim) slot.anim.cancel();
+  clearTimeout(slot.timer);slot=null;
+  $("slot").hidden=true;$("slot-reel").innerHTML="";$("slot-msg").textContent="";
+}
+function randomPick(){
+  if(slot||!loaded) return;
+  var pool=shown.length?shown:DATA;
+  if(!pool.length) return;
+  var pick=pool[Math.floor(Math.random()*pool.length)],btn=$("random");
+  function land(){
+    endSlot();
+    var card=$("results").querySelector('.frame[data-sid="'+(window.CSS&&CSS.escape?CSS.escape(pick.sid):pick.sid)+'"]');
+    if(card) card.scrollIntoView({block:"center"});
+    openDrawer(pick.sid,card?card.querySelector(".open"):btn);
+  }
+  var still=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  var reel=$("slot-reel");
+  if(still||!reel.animate){land();return;}
+  var items=[],N=26,i;
+  for(i=0;i<N-1;i++) items.push(pool[Math.floor(Math.random()*pool.length)]);
+  items.push(pick);
+  reel.innerHTML=items.map(function(it){
+    var cov=coverOf(it.sid);
+    return '<div class="slot-card">'+(cov?'<img src="'+esc(cov.thumb)+'" alt="">':'')+'<span>'+esc(it.name)+'</span></div>';
+  }).join("");
+  $("slot").hidden=false;$("slot").focus();
+  $("slot-msg").textContent="Picking a style…";
+  var h=reel.firstChild.getBoundingClientRect().height,stepH=h*1.06,top=h*.45;
+  slot={anim:null,timer:0};
+  slot.anim=reel.animate([{transform:"translateY("+top+"px)"},{transform:"translateY("+(top-(N-1)*stepH)+"px)"}],
+    {duration:2600,easing:"cubic-bezier(.1,.72,.16,1.03)",fill:"forwards"});
+  slot.anim.onfinish=function(){
+    if(!slot) return;
+    reel.lastChild.classList.add("hit");
+    $("slot-msg").textContent=(pick.num?pad(pick.num)+"  ":"")+pick.name;
+    slot.timer=setTimeout(land,700);
+  };
+}
 function step(d){
   var i=shown.indexOf(BYSID[openSid]),n=shown[i+d];
   if(i<0||!n) return;
@@ -1898,11 +2032,14 @@ $("sort").addEventListener("change",function(){
   render();
 });
 $("tile").addEventListener("input",function(){
+  if(kind()==="styles"){state.card=+this.value;applyCard();return;}
   state.tile=+this.value;
   var g=$("ggrid");
   if(g){g.style.setProperty("--tile",state.tile+"px");g.classList.toggle("small",state.tile<130);}
 });
-$("tile").addEventListener("change",function(){store.set("k2.tile",state.tile);});
+$("tile").addEventListener("change",function(){
+  if(kind()==="styles") store.set("k2.card",state.card); else store.set("k2.tile",state.tile);
+});
 $("e-tags").addEventListener("input",tagPick);
 $("e-tagpick").addEventListener("click",function(e){
   var b=e.target.closest(".tagf");if(!b) return;
@@ -1951,7 +2088,10 @@ $("lb-open").addEventListener("click",function(){
 $("scrim").addEventListener("click",closeDrawer);
 $("stage").addEventListener("click",function(e){if(e.target===this) closeDrawer();});
 $("st-close").addEventListener("click",closeDrawer);
-$("st-pic").addEventListener("click",function(){if(stageId&&SHOTS[stageId]) openLb(stageId,this);});
+$("random").addEventListener("click",randomPick);
+$("slot").addEventListener("click",endSlot);
+$("st-pic").addEventListener("click",function(e){if(stageId) stZoom(!this.classList.contains("zoomed"),e);});
+$("st-pic").addEventListener("pointermove",function(e){if(this.classList.contains("zoomed")) stLook(e);});
 $("d-hero").addEventListener("click",function(){if(stageId&&SHOTS[stageId]) openLb(stageId,this);});
 $("d-close").addEventListener("click",closeDrawer);
 $("d-prev").addEventListener("click",function(){step(-1);});
@@ -2116,6 +2256,11 @@ function trap(e,root){
 }
 document.addEventListener("keydown",function(e){
   var typing=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+  if(slot){
+    e.preventDefault();
+    if(e.key==="Escape") endSlot();
+    return;
+  }
   if(helpOpen){
     if(e.key==="Escape"){e.preventDefault();closeHelp();}
     else if(e.key==="Tab"){e.preventDefault();$("h-close").focus();}
@@ -2139,6 +2284,7 @@ document.addEventListener("keydown",function(e){
     return;
   }
   if(openSid){
+    if(e.key==="Escape"&&$("st-pic").classList.contains("zoomed")){e.preventDefault();stZoom(false);return;}
     if(e.key==="Escape"){e.preventDefault();closeDrawer();return;}
     if(!typing&&e.key==="ArrowLeft"){e.preventDefault();step(-1);}
     if(!typing&&e.key==="ArrowRight"){e.preventDefault();step(1);}
@@ -2172,7 +2318,7 @@ document.addEventListener("error",function(e){
   if(src.indexOf("examples/t/")===0&&!t.getAttribute("data-fb")){t.setAttribute("data-fb","1");t.src="examples/"+src.slice(11);}
 },true);
 $("strip").innerHTML=BASE_CATS.map(function(c){return '<i style="background:'+c.c+'"></i>';}).join("");
-$("tile").value=state.tile;$("subject").value=state.subject;$("order").value=state.order;
+applyCard();$("subject").value=state.subject;$("order").value=state.order;
 $("withname").checked=state.withName;$("realism").checked=state.realism;
 loadLocal();renderBar();
 connect();
