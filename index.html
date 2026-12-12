@@ -1195,11 +1195,12 @@ function fillLb(){
   $("lb-pos").textContent=(i+1)+" of "+ids.length;
   $("lb-img").src=x.full;$("lb-img").alt="Picture "+(i+1)+" of "+ids.length+(it?", "+it.name:"");
   $("lb-prev").disabled=i<=0;$("lb-next").disabled=i>=ids.length-1;
-  $("lb-copy").disabled=!it;$("lb-cover").disabled=!it||(x.builtin&&cov);
+  var main=x.id==="ex-"+x.sid;
+  $("lb-copy").disabled=!it;$("lb-cover").disabled=!it||(main&&cov);
   $("lb-open").hidden=!it||lbCtx!=="gallery";
-  $("lb-cover").textContent=x.builtin&&cov?"Thumbnail":cov?"Remove as thumbnail":"Use as thumbnail";
+  $("lb-cover").textContent=main&&cov?"Thumbnail":cov?"Remove as thumbnail":"Use as thumbnail";
   $("lb-msg").textContent=!it?"The style this picture belongs to was removed."
-    :x.builtin?(cov?"Built-in example. It stays the thumbnail until you choose one of your own pictures.":"Built-in example for this style.")
+    :x.builtin?(main&&cov?"Built-in example. It stays the thumbnail until you choose another picture.":cov?"Built-in example. This is the thumbnail for the style.":"Built-in example for this style.")
     :cov?"This is the thumbnail for the style.":"";
   var del=$("lb-del");del.classList.remove("sure");del.textContent="Delete picture";del.disabled=false;del.hidden=!!x.builtin;
 }
@@ -2005,7 +2006,7 @@ $("lb-next").addEventListener("click",function(){stepLb(1);});
 $("lb").addEventListener("click",function(e){if(e.target===this||e.target.classList.contains("lb-stage")) closeLb();});
 $("lb-cover").addEventListener("click",function(){
   var x=SHOTS[lbId];if(!x) return;
-  if(x.builtin||coverOf(x.sid)===x) delete LIB.covers[x.sid]; else LIB.covers[x.sid]=x.id;
+  if(x.id==="ex-"+x.sid||coverOf(x.sid)===x) delete LIB.covers[x.sid]; else LIB.covers[x.sid]=x.id;
   saveLocal();pushMeta();render();renderGallery();fillLb();
   say(coverOf(x.sid)===x?"Thumbnail set":"Thumbnail removed");
 });
@@ -2188,6 +2189,12 @@ fetch("prompts.json",{cache:"no-cache"}).then(function(r){if(!r.ok) throw new Er
     b.build=typeof b.build==="string"?b.build.trim().slice(0,1200):"";
     if(typeof b.img==="string"&&/^[A-Za-z0-9_-]{1,80}$/.test(b.img)){
       SHOTS["ex-"+b.sid]={id:"ex-"+b.sid,sid:b.sid,at:0,w:0,h:0,thumb:"examples/t/"+b.img+".jpg",full:"examples/"+b.img+".jpg",a:null,builtin:true};
+      /* "more": further built-in pictures for the same style. They follow the first one in the style's pictures. */
+      if(Array.isArray(b.more)) b.more.slice(0,8).forEach(function(m,k){
+        if(typeof m!=="string"||!/^[A-Za-z0-9_-]{1,80}$/.test(m)) return;
+        var id="ex-"+b.sid+"-"+(k+2);
+        SHOTS[id]={id:id,sid:b.sid,at:-(k+1),w:0,h:0,thumb:"examples/t/"+m+".jpg",full:"examples/"+m+".jpg",a:null,builtin:true};
+      });
     }
   });
   /* Some copies of this page carry one picture per style and no small ones. Ask for one small picture first:
@@ -2196,7 +2203,7 @@ fetch("prompts.json",{cache:"no-cache"}).then(function(r){if(!r.ok) throw new Er
   BASE.some(function(b){first=SHOTS["ex-"+b.sid]||null;return !!first;});
   function start(single){
     if(started) return;started=true;
-    if(single) BASE.forEach(function(b){var x=SHOTS["ex-"+b.sid];if(x) x.thumb=x.full;});
+    if(single) Object.keys(SHOTS).forEach(function(id){var x=SHOTS[id];if(x.builtin) x.thumb=x.full;});
     indexShots();
     loaded=true;rebuild();render();
     if(/[?&]selftest\b/.test(location.search)) selfTest();
