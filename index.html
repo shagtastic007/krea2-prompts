@@ -74,6 +74,10 @@ button{cursor:pointer}
 .brand{margin:0;font:800 17px/1 var(--body);letter-spacing:-.01em;white-space:nowrap}
 .brand small{font:500 17px/1 var(--body);color:var(--muted);margin-right:6px}
 .views{display:flex;gap:2px;margin-left:auto}
+/* Random sits in the middle of the bar, between the search tools and the section tabs. */
+#random{height:36px;margin-left:auto;padding:0 14px 0 10px;gap:8px;font-size:14px;font-weight:700}
+#random .knob{fill:var(--mark)}
+#random .reels{fill:var(--edge)}
 .views button{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:0;border-radius:var(--r);background:none;font-weight:600;color:var(--muted);white-space:nowrap}
 .views button:hover{background:var(--sunk);color:var(--ink)}
 .views button[aria-current="true"]{background:var(--ink);color:var(--panel)}
@@ -509,7 +513,7 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
   .find .size{flex:1 1 60px;min-width:0;font-size:0;gap:0}
   .find .size input{width:100%;min-width:0}
   #new-style{order:6;padding:0 10px}
-  #random{order:6;padding:0 9px}
+  #random{order:6;height:32px;margin-left:0;padding:0 6px}
   #random span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   #new-style span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   #help-open{order:7}
@@ -557,8 +561,8 @@ kbd{font:500 11.5px var(--body);border:1px solid var(--line);border-bottom-width
       <input id="tile" type="range" min="90" max="360" step="10" value="170">
     </label>
     </div>
+    <button class="btn" id="random" type="button" title="Spin the reel and open a style picked at random"><svg class="slot-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v1"/><rect x="3" y="6" width="16" height="13" rx="2"/><rect class="reels" x="5.6" y="8.6" width="10.8" height="5.4" rx="1"/><path d="M9.2 8.6V14M12.8 8.6V14M8.2 16.6h5.6M2 21.4h18"/><path d="M19 14.2h1.4a1 1 0 0 0 1-1V7.4"/><circle class="knob" cx="21.4" cy="5.4" r="2" stroke="none"/></svg><span>Random</span></button>
     <nav class="views" id="views" aria-label="Sections"></nav>
-    <button class="btn" id="random" type="button" title="Open a style picked at random"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2.5"/><circle cx="5.4" cy="5.4" r=".9" fill="currentColor" stroke="none"/><circle cx="10.6" cy="5.4" r=".9" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r=".9" fill="currentColor" stroke="none"/><circle cx="5.4" cy="10.6" r=".9" fill="currentColor" stroke="none"/><circle cx="10.6" cy="10.6" r=".9" fill="currentColor" stroke="none"/></svg><span>Random</span></button>
     <button class="btn" id="new-style" type="button"><span aria-hidden="true">+</span><span> New style</span></button>
     <button class="btn" id="help-open" type="button" aria-label="How this works"><span class="qmark" aria-hidden="true">?</span> <span>How this works</span></button>
   </header>
